@@ -221,6 +221,8 @@ export function App() {
       <RagaDetailModal
         raga={selectedRaga}
         songsByRaga={songsByRaga}
+        overrides={overrides}
+        onUpdateSongOverride={handleUpdateSongOverride}
         onClose={() => setSelectedRaga(null)}
         onSelectRaga={(r) => setSelectedRaga(r)}
       />

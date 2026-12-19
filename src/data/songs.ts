@@ -134,6 +134,7 @@ const SONG_SEEDS: SongSeed[] = [
     composer: 'Ilaiyaraaja',
     singers: 'S.P. Balasubrahmanyam, S. Janaki',
     ragaIds: ['mechakalyani'],
+    youtubeUrl: 'https://www.youtube.com/watch?v=0KSq7I6wFzY',
     notes: 'Symphonic Kalyani romance with dramatic orchestral interludes.',
   },
   {
@@ -180,6 +181,7 @@ const SONG_SEEDS: SongSeed[] = [
     composer: 'A.R. Rahman',
     singers: 'A.R. Rahman',
     ragaIds: ['hamsadhwani'],
+    youtubeUrl: 'https://www.youtube.com/watch?v=qiE60tMAYdM',
     notes: 'Poignant peace anthem built around Hamsadhwani’s luminous pentatonic intervals.',
   },
   {
@@ -305,6 +307,7 @@ const SONG_SEEDS: SongSeed[] = [
     composer: 'Ilaiyaraaja',
     singers: 'S.P. Balasubrahmanyam',
     ragaIds: ['keeravani'],
+    youtubeUrl: 'https://www.youtube.com/watch?v=rfJTYFetPL8',
     notes: 'One of Tamil cinema’s most iconic Keeravani melodies.',
   },
   {
@@ -316,6 +319,7 @@ const SONG_SEEDS: SongSeed[] = [
     composer: 'A.R. Rahman',
     singers: 'Shankar Mahadevan',
     ragaIds: ['keeravani'],
+    youtubeUrl: 'https://www.youtube.com/watch?v=t2Y_8kRVxic',
     notes: 'Soaring National Award–winning song woven around Keeravani.',
   },
   {

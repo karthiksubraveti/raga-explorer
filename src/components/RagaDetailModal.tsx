@@ -1,24 +1,26 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Clock,
-  ExternalLink,
   GitBranch,
   Music,
   Play,
   Sparkles,
   Square,
   X,
-  Youtube,
 } from 'lucide-react';
 import type { MovieSong, Raga } from '../types/raga';
 import { JANYAS_BY_MELAKARTHA, MELAKARTHA_BY_NUMBER } from '../data/ragas';
 import { SWARA_BY_ID } from '../utils/musicTheory';
 import { playScalePreview } from '../utils/audio';
+import type { SongOverride } from '../utils/storage';
 import { PianoKeyboard } from './PianoKeyboard';
+import { InlineSongPlayer } from './InlineSongPlayer';
 
 interface RagaDetailModalProps {
   raga: Raga | null;
   songsByRaga: Record<string, MovieSong[]>;
+  overrides: Record<string, SongOverride>;
+  onUpdateSongOverride: (songId: string, override: SongOverride) => void;
   onClose: () => void;
   onSelectRaga: (raga: Raga) => void;
 }
@@ -30,16 +32,20 @@ const SWARA_SEMITONE_MAP: Record<string, number> = Object.fromEntries(
 export const RagaDetailModal: React.FC<RagaDetailModalProps> = ({
   raga,
   songsByRaga,
+  overrides,
+  onUpdateSongOverride,
   onClose,
   onSelectRaga,
 }) => {
   const [isPlaying, setIsPlaying] = useState(false);
+  const [playingSongId, setPlayingSongId] = useState<string | null>(null);
   const [activeNoteTokenIdx, setActiveNoteTokenIdx] = useState<number | null>(null);
   const stopPlaybackRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     stopPlaybackRef.current?.();
     setIsPlaying(false);
+    setPlayingSongId(null);
     setActiveNoteTokenIdx(null);
   }, [raga?.id]);
 
@@ -316,7 +322,7 @@ export const RagaDetailModal: React.FC<RagaDetailModalProps> = ({
                 {songs.map((song) => (
                   <div
                     key={song.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5D9C8] bg-[#FFFDF9] px-4 py-3"
+                    className="space-y-2.5 rounded-xl border border-[#E5D9C8] bg-[#FFFDF9] px-4 py-3"
                   >
                     <div>
                       <div className="flex items-center gap-2">
@@ -332,16 +338,20 @@ export const RagaDetailModal: React.FC<RagaDetailModalProps> = ({
                       </div>
                     </div>
 
-                    <a
-                      href={song.youtubeUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#FEECEC] px-3 py-1.5 text-xs font-semibold text-[#B91C1C] transition hover:bg-[#FCD5D5]"
-                    >
-                      <Youtube className="h-4 w-4" />
-                      {song.youtubeVideoId ? 'Watch' : 'YouTube'}
-                      <ExternalLink className="h-3 w-3 opacity-75" />
-                    </a>
+                    <InlineSongPlayer
+                      song={song}
+                      compact
+                      isPlaying={playingSongId === song.id}
+                      onTogglePlay={() =>
+                        setPlayingSongId((prev) => (prev === song.id ? null : song.id))
+                      }
+                      onSaveYoutubeUrl={(url) =>
+                        onUpdateSongOverride(song.id, {
+                          ...overrides[song.id],
+                          youtubeUrl: url,
+                        })
+                      }
+                    />
                   </div>
                 ))}
               </div>

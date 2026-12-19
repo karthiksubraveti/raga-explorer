@@ -255,6 +255,7 @@ export function identifyRagas(
 export function extractYouTubeVideoId(url: string): string | undefined {
   const trimmed = url.trim();
   if (!trimmed) return undefined;
+  if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
   try {
     const parsed = new URL(trimmed);
     const host = parsed.hostname.replace(/^www\./, '');

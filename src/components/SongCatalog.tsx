@@ -1,20 +1,18 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
   Download,
-  ExternalLink,
   Film,
-  Link2,
   Plus,
   Search,
   Trash2,
   Upload,
-  Youtube,
   X,
 } from 'lucide-react';
 import type { MovieSong, Raga, SongLanguage } from '../types/raga';
 import { ALL_RAGAS, RAGA_BY_ID } from '../data/ragas';
 import { extractYouTubeVideoId } from '../utils/musicTheory';
 import { buildExportPayload, type SongOverride } from '../utils/storage';
+import { InlineSongPlayer } from './InlineSongPlayer';
 
 interface SongCatalogProps {
   songs: MovieSong[];
@@ -50,8 +48,7 @@ export const SongCatalog: React.FC<SongCatalogProps> = ({
   const [languageFilter, setLanguageFilter] = useState<'All' | SongLanguage>('All');
   const [composerFilter, setComposerFilter] = useState<string>('all');
   const [showAddForm, setShowAddForm] = useState(false);
-  const [editingUrlId, setEditingUrlId] = useState<string | null>(null);
-  const [editingUrlValue, setEditingUrlValue] = useState('');
+  const [playingSongId, setPlayingSongId] = useState<string | null>(null);
   const [importStatus, setImportStatus] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -455,8 +452,7 @@ export const SongCatalog: React.FC<SongCatalogProps> = ({
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {filteredSongs.map((song) => {
-            const isEditingUrl = editingUrlId === song.id;
-            const hasDirectVideo = Boolean(song.youtubeVideoId);
+            const isPlaying = playingSongId === song.id;
 
             return (
               <article
@@ -536,67 +532,21 @@ export const SongCatalog: React.FC<SongCatalogProps> = ({
                   )}
                 </div>
 
-                {/* YouTube Action Footer */}
+                {/* Inline Song Player Footer */}
                 <div className="mt-4 border-t border-[#EFE6D8] pt-3">
-                  {isEditingUrl ? (
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="url"
-                        value={editingUrlValue}
-                        onChange={(e) => setEditingUrlValue(e.target.value)}
-                        placeholder="Paste direct YouTube watch URL..."
-                        className="flex-1 rounded-lg border border-[#DCD0BE] bg-white px-2.5 py-1.5 text-xs focus:border-[#A63A24] focus:outline-none"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (editingUrlValue.trim()) {
-                            onUpdateSongOverride(song.id, {
-                              ...overrides[song.id],
-                              youtubeUrl: editingUrlValue.trim(),
-                            });
-                          }
-                          setEditingUrlId(null);
-                        }}
-                        className="rounded-lg bg-[#1F4E5F] px-3 py-1.5 text-xs font-semibold text-white"
-                      >
-                        Save
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setEditingUrlId(null)}
-                        className="rounded-lg px-2 py-1.5 text-xs text-[#7A6B5D] hover:bg-[#FAF6F0]"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <a
-                        href={song.youtubeUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#FEECEC] px-3 py-1.5 text-xs font-semibold text-[#B91C1C] transition hover:bg-[#FCD5D5]"
-                      >
-                        <Youtube className="h-4 w-4" />
-                        {hasDirectVideo ? 'Watch on YouTube' : 'Find on YouTube'}
-                        <ExternalLink className="h-3 w-3 opacity-75" />
-                      </a>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingUrlId(song.id);
-                          setEditingUrlValue(hasDirectVideo ? song.youtubeUrl : '');
-                        }}
-                        className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium text-[#7A6B5D] transition hover:bg-[#FAF6F0] hover:text-[#1E1915]"
-                        title="Pin or update direct YouTube link"
-                      >
-                        <Link2 className="h-3 w-3" />
-                        {hasDirectVideo ? 'Edit Link' : 'Pin YouTube URL'}
-                      </button>
-                    </div>
-                  )}
+                  <InlineSongPlayer
+                    song={song}
+                    isPlaying={isPlaying}
+                    onTogglePlay={() =>
+                      setPlayingSongId((prev) => (prev === song.id ? null : song.id))
+                    }
+                    onSaveYoutubeUrl={(url) =>
+                      onUpdateSongOverride(song.id, {
+                        ...overrides[song.id],
+                        youtubeUrl: url,
+                      })
+                    }
+                  />
                 </div>
               </article>
             );
