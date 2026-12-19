@@ -104,53 +104,33 @@ export const RagaDetailModal: React.FC<RagaDetailModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1E1915]/55 p-3 backdrop-blur-xs sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/45 p-3 backdrop-blur-xs sm:p-6"
       onClick={onClose}
     >
       <div
-        className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-[#DFD2C0] bg-[#FAF6F0] shadow-2xl"
+        className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-zinc-200 bg-[#FAFAFB] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#E6DAC8] bg-[#FFFDF9]/95 px-6 py-4 backdrop-blur-xs">
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-zinc-200/80 bg-white/95 px-6 py-4 backdrop-blur-xs">
           <div>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span
-                className={`rounded-md px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide ${
-                  raga.kind === 'melakartha'
-                    ? 'bg-[#A63A24] text-white'
-                    : 'bg-[#1F4E5F] text-white'
-                }`}
-              >
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-zinc-500">
+              <span className="rounded-md bg-zinc-900 px-2 py-0.5 font-semibold text-white">
                 {raga.kind === 'melakartha'
                   ? `Melakartha #${raga.melakarthaNumber}`
                   : `Janya of #${raga.melakarthaNumber} ${parentMela?.name ?? ''}`}
               </span>
-              <span className="rounded-md bg-[#F2E9DC] px-2 py-0.5 text-[11px] font-semibold text-[#5E4E40]">
-                {raga.chakraName} Chakra ({raga.chakraIndex})
-              </span>
-              {raga.isVivadi && (
-                <span className="rounded-md bg-[#EFE7F4] px-2 py-0.5 text-[11px] font-semibold text-[#5E3A7A]">
-                  Vivadi
-                </span>
-              )}
-              {raga.isBhashanga && (
-                <span className="rounded-md bg-[#F6E9CE] px-2 py-0.5 text-[11px] font-semibold text-[#8A5A10]">
-                  Bhashanga
-                </span>
-              )}
-              {raga.isVakra && (
-                <span className="rounded-md bg-[#E8EEF5] px-2 py-0.5 text-[11px] font-semibold text-[#2E5278]">
-                  Vakra
-                </span>
-              )}
+              <span>· {raga.chakraName} Chakra ({raga.chakraIndex})</span>
+              {raga.isVivadi && <span>· Vivadi</span>}
+              {raga.isBhashanga && <span>· Bhashanga</span>}
+              {raga.isVakra && <span>· Vakra</span>}
             </div>
 
-            <h2 className="mt-1.5 text-2xl font-bold text-[#1E1915] sm:text-3xl">
+            <h2 className="mt-1.5 text-2xl font-bold text-zinc-900 sm:text-3xl">
               {raga.name}
             </h2>
             {raga.alternateNames && raga.alternateNames.length > 0 && (
-              <p className="text-xs text-[#7A6B5D]">
+              <p className="text-xs text-zinc-500">
                 Also known as: {raga.alternateNames.join(', ')}
               </p>
             )}
@@ -159,7 +139,7 @@ export const RagaDetailModal: React.FC<RagaDetailModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl p-2 text-[#7A6B5D] transition hover:bg-[#EFE6D8] hover:text-[#1E1915]"
+            className="rounded-xl p-2 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-900"
             aria-label="Close modal"
           >
             <X className="h-5 w-5" />
@@ -169,22 +149,22 @@ export const RagaDetailModal: React.FC<RagaDetailModalProps> = ({
         {/* Body */}
         <div className="space-y-6 p-6">
           {raga.description && (
-            <p className="text-sm leading-relaxed text-[#4C3F34]">{raga.description}</p>
+            <p className="text-sm leading-relaxed text-zinc-600">{raga.description}</p>
           )}
 
           {/* Scale & Play Preview */}
-          <div className="rounded-2xl border border-[#E5D9C8] bg-[#FFFDF9] p-4 shadow-xs">
+          <div className="rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-xs">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#7A6B5D]">
+              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
                 Arohanam &amp; Avarohanam · {raga.scalePattern}
               </span>
               <button
                 type="button"
                 onClick={handleTogglePlayScale}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                   isPlaying
-                    ? 'bg-[#1F4E5F] text-white'
-                    : 'bg-[#FBEAE3] text-[#9B331D] hover:bg-[#F7D7CA]'
+                    ? 'bg-zinc-900 text-white'
+                    : 'bg-zinc-100 text-zinc-800 hover:bg-zinc-200'
                 }`}
               >
                 {isPlaying ? (
@@ -202,19 +182,19 @@ export const RagaDetailModal: React.FC<RagaDetailModalProps> = ({
             </div>
 
             <div className="grid gap-2.5 sm:grid-cols-2">
-              <div className="rounded-xl bg-[#FAF6F0] px-3.5 py-2.5">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-[#8C7B6B]">
+              <div className="rounded-xl bg-zinc-50 px-3.5 py-2.5">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                   ↑ Arohanam
                 </div>
-                <div className="mt-1 font-swara text-sm font-semibold text-[#1E1915]">
+                <div className="mt-1 font-swara text-sm font-semibold text-zinc-900">
                   {raga.arohanam.join('  ')}
                 </div>
               </div>
-              <div className="rounded-xl bg-[#FAF6F0] px-3.5 py-2.5">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-[#8C7B6B]">
+              <div className="rounded-xl bg-zinc-50 px-3.5 py-2.5">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                   ↓ Avarohanam
                 </div>
-                <div className="mt-1 font-swara text-sm font-semibold text-[#1E1915]">
+                <div className="mt-1 font-swara text-sm font-semibold text-zinc-900">
                   {raga.avarohanam.join('  ')}
                 </div>
               </div>
@@ -232,19 +212,19 @@ export const RagaDetailModal: React.FC<RagaDetailModalProps> = ({
             {/* Metadata Pills */}
             <div className="mt-4 flex flex-wrap gap-2 text-xs">
               {raga.mood && (
-                <span className="inline-flex items-center gap-1 rounded-lg bg-[#FAF6F0] px-2.5 py-1 text-[#52463B]">
-                  <Sparkles className="h-3.5 w-3.5 text-[#A63A24]" />
+                <span className="inline-flex items-center gap-1 rounded-lg bg-zinc-50 px-2.5 py-1 text-zinc-600">
+                  <Sparkles className="h-3.5 w-3.5 text-[#B44329]" />
                   <strong>Mood:</strong> {raga.mood}
                 </span>
               )}
               {raga.hindustaniEquivalent && (
-                <span className="inline-flex items-center gap-1 rounded-lg bg-[#FAF6F0] px-2.5 py-1 text-[#52463B]">
+                <span className="inline-flex items-center gap-1 rounded-lg bg-zinc-50 px-2.5 py-1 text-zinc-600">
                   <strong>Hindustani:</strong> {raga.hindustaniEquivalent}
                 </span>
               )}
               {raga.timeOfDay && (
-                <span className="inline-flex items-center gap-1 rounded-lg bg-[#FAF6F0] px-2.5 py-1 text-[#52463B]">
-                  <Clock className="h-3.5 w-3.5 text-[#1F4E5F]" />
+                <span className="inline-flex items-center gap-1 rounded-lg bg-zinc-50 px-2.5 py-1 text-zinc-600">
+                  <Clock className="h-3.5 w-3.5 text-zinc-400" />
                   {raga.timeOfDay}
                 </span>
               )}
@@ -253,17 +233,17 @@ export const RagaDetailModal: React.FC<RagaDetailModalProps> = ({
 
           {/* Parent Link if Janya */}
           {raga.kind === 'janya' && parentMela && (
-            <div className="flex items-center justify-between rounded-xl border border-[#DFD2C0] bg-[#FFFDF9] px-4 py-3">
-              <div className="text-xs text-[#63564A]">
+            <div className="flex items-center justify-between rounded-xl border border-zinc-200/80 bg-white px-4 py-3">
+              <div className="text-xs text-zinc-500">
                 Derived from Melakartha{' '}
-                <strong className="text-[#1E1915]">
+                <strong className="text-zinc-900">
                   #{parentMela.melakarthaNumber} {parentMela.name}
                 </strong>
               </div>
               <button
                 type="button"
                 onClick={() => onSelectRaga(parentMela)}
-                className="rounded-lg bg-[#FBEAE3] px-3 py-1.5 text-xs font-semibold text-[#9B331D] transition hover:bg-[#F6D6C9]"
+                className="rounded-lg bg-zinc-100 px-3 py-1.5 text-xs font-medium text-zinc-800 transition hover:bg-zinc-200"
               >
                 View Parent Melakartha
               </button>
@@ -273,12 +253,12 @@ export const RagaDetailModal: React.FC<RagaDetailModalProps> = ({
           {/* Derived Janyas if Melakartha */}
           {raga.kind === 'melakartha' && (
             <section>
-              <h3 className="mb-2.5 flex items-center gap-2 text-base font-semibold text-[#1E1915]">
-                <GitBranch className="h-4 w-4 text-[#1F4E5F]" />
+              <h3 className="mb-2.5 flex items-center gap-2 text-base font-semibold text-zinc-900">
+                <GitBranch className="h-4 w-4 text-zinc-500" />
                 Derived Janya Ragas ({derivedJanyas.length})
               </h3>
               {derivedJanyas.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-[#D8CBB8] bg-[#FFFDF9] p-4 text-xs text-[#7A6B5D]">
+                <p className="rounded-xl border border-dashed border-zinc-200 bg-white p-4 text-xs text-zinc-500">
                   No Janya ragas cataloged under this Melakartha yet.
                 </p>
               ) : (
@@ -290,11 +270,11 @@ export const RagaDetailModal: React.FC<RagaDetailModalProps> = ({
                         key={janya.id}
                         type="button"
                         onClick={() => onSelectRaga(janya)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#DED1BF] bg-[#FFFDF9] px-3 py-1.5 text-xs font-semibold text-[#1E1915] transition hover:border-[#1F4E5F] hover:bg-[#E5F0F4]"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 transition hover:border-zinc-400 hover:bg-zinc-50"
                       >
                         <span>{janya.name}</span>
                         {jCount > 0 && (
-                          <span className="rounded-full bg-[#FBEAE3] px-1.5 py-0.5 text-[10px] font-bold text-[#9B331D]">
+                          <span className="rounded-full bg-zinc-100 px-1.5 py-0.5 text-[10px] font-semibold text-[#B44329]">
                             {jCount}
                           </span>
                         )}
@@ -308,12 +288,12 @@ export const RagaDetailModal: React.FC<RagaDetailModalProps> = ({
 
           {/* Tagged Movie Songs */}
           <section>
-            <h3 className="mb-2.5 flex items-center gap-2 text-base font-semibold text-[#1E1915]">
-              <Music className="h-4 w-4 text-[#A63A24]" />
+            <h3 className="mb-2.5 flex items-center gap-2 text-base font-semibold text-zinc-900">
+              <Music className="h-4 w-4 text-[#B44329]" />
               Tagged Movie Songs ({songs.length})
             </h3>
             {songs.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-[#D8CBB8] bg-[#FFFDF9] p-4 text-xs text-[#7A6B5D]">
+              <p className="rounded-xl border border-dashed border-zinc-200 bg-white p-4 text-xs text-zinc-500">
                 No movie songs tagged to {raga.name} yet. Switch to the Movie Songs tab to tag
                 one!
               </p>
@@ -322,16 +302,16 @@ export const RagaDetailModal: React.FC<RagaDetailModalProps> = ({
                 {songs.map((song) => (
                   <div
                     key={song.id}
-                    className="space-y-2.5 rounded-xl border border-[#E5D9C8] bg-[#FFFDF9] px-4 py-3"
+                    className="space-y-2.5 rounded-xl border border-zinc-200/80 bg-white px-4 py-3"
                   >
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-[#1E1915]">{song.title}</span>
-                        <span className="rounded bg-[#F5EEE3] px-1.5 py-0.5 text-[10px] font-bold text-[#6E5C4B]">
+                        <span className="font-semibold text-zinc-900">{song.title}</span>
+                        <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium text-zinc-600">
                           {song.language}
                         </span>
                       </div>
-                      <div className="text-xs text-[#6E6052]">
+                      <div className="text-xs text-zinc-500">
                         {song.movie}
                         {song.year ? ` (${song.year})` : ''} · {song.composer}
                         {song.singers ? ` · ${song.singers}` : ''}

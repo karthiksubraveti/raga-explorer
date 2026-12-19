@@ -197,16 +197,15 @@ export const SongCatalog: React.FC<SongCatalogProps> = ({
   return (
     <div className="space-y-6">
       {/* Header & Controls */}
-      <div className="rounded-2xl border border-[#E5D9C8] bg-[#FFFDF9] p-5 shadow-xs">
+      <div className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-xs">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-semibold text-[#1E1915] sm:text-3xl">
+            <h2 className="text-2xl font-semibold text-zinc-900 sm:text-3xl">
               Movie Song Raga Index
             </h2>
-            <p className="mt-1 max-w-2xl text-sm text-[#63564A]">
-              Curated Tamil &amp; Telugu classics tagged by raga with YouTube links. Add your
-              own movie songs or paste direct YouTube links — saved locally in your browser
-              with one-click JSON export.
+            <p className="mt-1 max-w-2xl text-sm text-zinc-500">
+              Curated Tamil &amp; Telugu classics tagged by raga. Play songs inline, tag new
+              movie songs, or export your custom list as JSON.
             </p>
           </div>
 
@@ -214,7 +213,7 @@ export const SongCatalog: React.FC<SongCatalogProps> = ({
             <button
               type="button"
               onClick={() => setShowAddForm((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#A63A24] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#8E2E1B]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 px-4 py-2 text-xs font-medium text-white transition hover:bg-zinc-800"
             >
               <Plus className="h-4 w-4" />
               {showAddForm ? 'Close Form' : 'Tag a Movie Song'}
@@ -223,17 +222,17 @@ export const SongCatalog: React.FC<SongCatalogProps> = ({
             <button
               type="button"
               onClick={handleExport}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFD2C0] bg-[#FAF6F0] px-3 py-2 text-xs font-semibold text-[#4B3F34] transition hover:bg-[#F1E7D8]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50"
               title="Export your custom songs and YouTube link edits as JSON"
             >
               <Download className="h-3.5 w-3.5" />
-              Export JSON
+              Export
             </button>
 
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFD2C0] bg-white px-3 py-2 text-xs font-semibold text-[#4B3F34] transition hover:bg-[#FAF6F0]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50"
               title="Import previously exported JSON"
             >
               <Upload className="h-3.5 w-3.5" />
@@ -388,22 +387,22 @@ export const SongCatalog: React.FC<SongCatalogProps> = ({
         )}
 
         {/* Search & Filters */}
-        <div className="mt-4 flex flex-wrap items-center gap-3">
+        <div className="mt-5 flex flex-wrap items-center gap-3">
           <div className="relative min-w-[230px] flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#918070]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search song, movie, composer, singer, or raga..."
-              className="w-full rounded-xl border border-[#E0D3C1] bg-[#FAF6F0] py-2 pl-9 pr-3 text-sm text-[#1E1915] placeholder-[#948373] focus:border-[#A63A24] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-zinc-200 bg-zinc-50 py-2 pl-9 pr-3 text-sm text-zinc-900 placeholder-zinc-400 focus:border-zinc-400 focus:bg-white focus:outline-none"
             />
           </div>
 
           <select
             value={composerFilter}
             onChange={(e) => setComposerFilter(e.target.value)}
-            className="rounded-xl border border-[#E0D3C1] bg-[#FAF6F0] px-3 py-2 text-sm font-medium text-[#3B312A] focus:border-[#A63A24] focus:bg-white focus:outline-none"
+            className="rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm font-medium text-zinc-700 focus:border-zinc-400 focus:bg-white focus:outline-none"
           >
             <option value="all">All Composers</option>
             {topComposers.map((c) => (
@@ -419,10 +418,10 @@ export const SongCatalog: React.FC<SongCatalogProps> = ({
                 key={lang}
                 type="button"
                 onClick={() => setLanguageFilter(lang)}
-                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
                   languageFilter === lang
-                    ? 'bg-[#1F4E5F] text-white'
-                    : 'bg-[#FAF6F0] text-[#5E5146] hover:bg-[#EFE6D8]'
+                    ? 'bg-zinc-900 text-white'
+                    : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200/70'
                 }`}
               >
                 {lang}
@@ -433,9 +432,9 @@ export const SongCatalog: React.FC<SongCatalogProps> = ({
       </div>
 
       {/* Results Count */}
-      <div className="flex items-center justify-between text-xs font-medium text-[#7A6B5D]">
+      <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
         <span>
-          Showing <strong className="text-[#1E1915]">{filteredSongs.length}</strong> of{' '}
+          Showing <strong className="text-zinc-900">{filteredSongs.length}</strong> of{' '}
           {songs.length} tagged songs
         </span>
         {userSongs.length > 0 && (
@@ -445,9 +444,9 @@ export const SongCatalog: React.FC<SongCatalogProps> = ({
 
       {/* Song Grid */}
       {filteredSongs.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#D8CBB8] bg-[#FFFDF9] p-10 text-center text-sm text-[#6E6052]">
+        <div className="rounded-2xl border border-dashed border-zinc-200 bg-white p-10 text-center text-sm text-zinc-500">
           No songs match your search. Try clearing a filter or click{' '}
-          <strong className="text-[#A63A24]">Tag a Movie Song</strong> to add one!
+          <strong className="text-zinc-900">Tag a Movie Song</strong> to add one.
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
@@ -457,39 +456,33 @@ export const SongCatalog: React.FC<SongCatalogProps> = ({
             return (
               <article
                 key={song.id}
-                className="flex flex-col justify-between rounded-2xl border border-[#E5D9C8] bg-[#FFFDF9] p-4 shadow-xs transition hover:border-[#C7B39B]"
+                className="flex flex-col justify-between rounded-2xl border border-zinc-200/80 bg-white p-5 shadow-xs transition hover:border-zinc-300"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="rounded bg-[#F5EEE3] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#6E5C4B]">
-                          {song.language}
-                        </span>
-                        {song.year && (
-                          <span className="text-[11px] font-medium text-[#8C7B6B]">
-                            {song.year}
-                          </span>
-                        )}
+                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-zinc-400">
+                        <span className="text-zinc-600">{song.language}</span>
+                        {song.year && <span>· {song.year}</span>}
                         {song.isUserAdded && (
-                          <span className="rounded bg-[#E5F0F4] px-2 py-0.5 text-[10px] font-bold text-[#1F4E5F]">
-                            Custom Tag
+                          <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-700">
+                            Custom
                           </span>
                         )}
                       </div>
 
-                      <h3 className="mt-1.5 text-lg font-semibold text-[#1E1915]">
+                      <h3 className="mt-1 text-lg font-semibold text-zinc-900">
                         {song.title}
                       </h3>
-                      <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[#63564A]">
-                        <Film className="h-3.5 w-3.5 text-[#8C7B6B]" />
-                        <span className="font-medium text-[#3B312A]">{song.movie}</span>
+                      <p className="mt-0.5 flex items-center gap-1.5 text-xs text-zinc-500">
+                        <Film className="h-3.5 w-3.5 text-zinc-400" />
+                        <span className="font-medium text-zinc-700">{song.movie}</span>
                         <span>·</span>
                         <span>{song.composer}</span>
                       </p>
                       {song.singers && (
-                        <p className="mt-0.5 text-xs text-[#857566]">
-                          Sung by {song.singers}
+                        <p className="mt-0.5 text-xs text-zinc-400">
+                          {song.singers}
                         </p>
                       )}
                     </div>
@@ -498,7 +491,7 @@ export const SongCatalog: React.FC<SongCatalogProps> = ({
                       <button
                         type="button"
                         onClick={() => onDeleteUserSong(song.id)}
-                        className="rounded-lg p-1.5 text-[#9B8A7A] transition hover:bg-[#FBEAE3] hover:text-[#A63A24]"
+                        className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-zinc-100 hover:text-[#B44329]"
                         title="Remove custom song"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -516,7 +509,7 @@ export const SongCatalog: React.FC<SongCatalogProps> = ({
                           key={ragaId}
                           type="button"
                           onClick={() => onSelectRaga(raga)}
-                          className="rounded-full border border-[#D8C5B0] bg-[#FAF6F0] px-2.5 py-0.5 text-xs font-semibold text-[#8C2D19] transition hover:border-[#A63A24] hover:bg-[#FBEAE3]"
+                          className="rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-xs font-medium text-zinc-700 transition hover:border-[#B44329]/50 hover:bg-[#FDF0ED] hover:text-[#9B331D]"
                         >
                           {raga.name}
                           {raga.kind === 'melakartha' ? ` #${raga.melakarthaNumber}` : ''}
@@ -526,14 +519,14 @@ export const SongCatalog: React.FC<SongCatalogProps> = ({
                   </div>
 
                   {song.notes && (
-                    <p className="mt-2.5 text-xs leading-relaxed text-[#6E6052]">
+                    <p className="mt-2.5 text-xs leading-relaxed text-zinc-500">
                       {song.notes}
                     </p>
                   )}
                 </div>
 
                 {/* Inline Song Player Footer */}
-                <div className="mt-4 border-t border-[#EFE6D8] pt-3">
+                <div className="mt-4 border-t border-zinc-100 pt-3.5">
                   <InlineSongPlayer
                     song={song}
                     isPlaying={isPlaying}

@@ -9,12 +9,13 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #FAF6F0;
-    color: #1E1915;
+    background-color: #FAFAFB;
+    color: #111827;
   }
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
+    letter-spacing: -0.015em;
   }
 
   .font-swara {
@@ -22,21 +23,20 @@
   }
 }
 
-/* Custom subtle scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #F2EBE0;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #D4C5B2;
+  background: #D4D4D8;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #B8A38B;
+  background: #A1A1AA;
 }

@@ -46,10 +46,10 @@ export const InlineSongPlayer: React.FC<InlineSongPlayerProps> = ({
         <button
           type="button"
           onClick={onTogglePlay}
-          className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
+          className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium transition ${
             isPlaying
-              ? 'bg-[#1F4E5F] text-white shadow-xs'
-              : 'bg-[#A63A24] text-white shadow-xs hover:bg-[#8E2E1B]'
+              ? 'bg-zinc-900 text-white'
+              : 'bg-[#B44329] text-white hover:bg-[#993721]'
           }`}
         >
           {isPlaying ? (
@@ -72,7 +72,7 @@ export const InlineSongPlayer: React.FC<InlineSongPlayerProps> = ({
               setIsEditingUrl((v) => !v);
               setErrorMsg(null);
             }}
-            className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium text-[#7A6B5D] transition hover:bg-[#FAF6F0] hover:text-[#1E1915]"
+            className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900"
           >
             <Link2 className="h-3 w-3" />
             {hasVideo ? 'Change Source' : 'Add Video URL'}
@@ -102,7 +102,7 @@ export const InlineSongPlayer: React.FC<InlineSongPlayerProps> = ({
       )}
 
       {isPlaying && (
-        <div className="mt-3 overflow-hidden rounded-xl border border-[#DFD2C0] bg-[#1E1915]">
+        <div className="mt-3 overflow-hidden rounded-xl border border-zinc-200 bg-zinc-950">
           {song.youtubeVideoId ? (
             <div className={compact ? 'aspect-video max-h-56 w-full' : 'aspect-video w-full'}>
               <iframe

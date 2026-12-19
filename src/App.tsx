@@ -117,25 +117,25 @@ export function App() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAF6F0] text-[#1E1915]">
-      {/* Top Header */}
-      <header className="sticky top-0 z-30 border-b border-[#E5D9C8] bg-[#FAF6F0]/90 backdrop-blur-md">
+    <div className="min-h-screen bg-[#FAFAFB] text-[#111827]">
+      {/* Minimalist Sticky Header */}
+      <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#A63A24] text-white shadow-xs">
-              <Music2 className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-900 text-white">
+              <Music2 className="h-4.5 w-4.5" />
             </div>
             <div>
-              <h1 className="text-xl font-bold tracking-tight text-[#1E1915] sm:text-2xl">
+              <h1 className="text-lg font-semibold tracking-tight text-zinc-900 sm:text-xl">
                 SwaraSangam
               </h1>
-              <p className="text-[11px] font-medium text-[#7A6B5D]">
-                72 Melakarthas · Derived Janyas · Tamil &amp; Telugu Film Index
+              <p className="text-[11px] text-zinc-500">
+                Carnatic Raga Explorer &amp; Film Song Index
               </p>
             </div>
           </div>
 
-          <nav className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[#E2D5C3] bg-[#F4EDE2] p-1">
+          <nav className="flex flex-wrap items-center gap-1 rounded-xl bg-zinc-100/90 p-1">
             {tabs.map((tab) => {
               const active = activeTab === tab.id;
               return (
@@ -143,20 +143,20 @@ export function App() {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition sm:text-sm ${
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition sm:text-sm ${
                     active
-                      ? 'bg-[#FFFDF9] text-[#A63A24] shadow-xs'
-                      : 'text-[#625448] hover:text-[#1E1915]'
+                      ? 'bg-white text-zinc-900 shadow-xs'
+                      : 'text-zinc-600 hover:text-zinc-900'
                   }`}
                 >
                   {tab.icon}
                   <span>{tab.label}</span>
                   {typeof tab.count === 'number' && (
                     <span
-                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
                         active
-                          ? 'bg-[#FBEAE3] text-[#9B331D]'
-                          : 'bg-[#E8DDD0] text-[#6B5D50]'
+                          ? 'bg-zinc-900 text-white'
+                          : 'bg-zinc-200/80 text-zinc-600'
                       }`}
                     >
                       {tab.count}
@@ -170,7 +170,7 @@ export function App() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
         {activeTab === 'identify' && (
           <RagaIdentifier
             songsByRaga={songsByRaga}
@@ -203,17 +203,12 @@ export function App() {
         )}
       </main>
 
-      {/* Footer */}
-      <footer className="mt-10 border-t border-[#E5D9C8] bg-[#F5EEE3]/70 py-6 text-center text-xs text-[#7A6B5D]">
+      {/* Minimal Footer */}
+      <footer className="mt-16 border-t border-zinc-200/80 bg-white py-6 text-center text-xs text-zinc-500">
         <div className="mx-auto max-w-6xl px-4">
           <p>
-            SwaraSangam — Static Carnatic Raga Explorer ({MELAKARTHA_RAGAS.length} Melakarthas,{' '}
-            {JANYA_RAGAS.length} Derived Janyas, {allSongs.length} Tagged Film Songs).
-          </p>
-          <p className="mt-1">
-            Custom song tags &amp; YouTube links are saved in your browser&apos;s{' '}
-            <code className="rounded bg-[#EAE0D2] px-1 py-0.5 text-[11px]">localStorage</code>{' '}
-            and can be exported anytime.
+            SwaraSangam · {MELAKARTHA_RAGAS.length} Melakarthas · {JANYA_RAGAS.length} Derived
+            Janyas · {allSongs.length} Tagged Film Songs
           </p>
         </div>
       </footer>

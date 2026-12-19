@@ -49,38 +49,38 @@ export const JanyaExplorer: React.FC<JanyaExplorerProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-[#E5D9C8] bg-[#FFFDF9] p-5 shadow-xs">
+      <div className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-xs">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-semibold text-[#1E1915] sm:text-3xl">
+            <h2 className="text-2xl font-semibold text-zinc-900 sm:text-3xl">
               Derived Janya Ragas
             </h2>
-            <p className="mt-1 text-sm text-[#63564A]">
+            <p className="mt-1 text-sm text-zinc-500">
               Explore pentatonic (Audava), hexatonic (Shadava), curved (Vakra), and
               chromatic (Bhashanga) ragas derived from their parent Melakarthas.
             </p>
           </div>
-          <span className="rounded-full bg-[#E5F0F4] px-3 py-1 text-xs font-semibold text-[#1F4E5F]">
-            {filtered.length} of {JANYA_RAGAS.length} Janya Ragas
+          <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-600">
+            {filtered.length} of {JANYA_RAGAS.length} Janyas
           </span>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-3">
+        <div className="mt-5 flex flex-wrap items-center gap-3">
           <div className="relative min-w-[230px] flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#918070]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search Janya name, parent Melakartha, Hindustani equivalent, mood..."
-              className="w-full rounded-xl border border-[#E0D3C1] bg-[#FAF6F0] py-2 pl-9 pr-3 text-sm text-[#1E1915] placeholder-[#948373] focus:border-[#A63A24] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-zinc-200 bg-zinc-50 py-2 pl-9 pr-3 text-sm text-zinc-900 placeholder-zinc-400 focus:border-zinc-400 focus:bg-white focus:outline-none"
             />
           </div>
 
           <select
             value={parentFilter}
             onChange={(e) => setParentFilter(e.target.value)}
-            className="rounded-xl border border-[#E0D3C1] bg-[#FAF6F0] px-3 py-2 text-sm font-medium text-[#3B312A] focus:border-[#A63A24] focus:bg-white focus:outline-none"
+            className="rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm font-medium text-zinc-700 focus:border-zinc-400 focus:bg-white focus:outline-none"
           >
             <option value="all">All Parent Melakarthas</option>
             {parentsWithJanyas.map((m) => (
@@ -106,10 +106,10 @@ export const JanyaExplorer: React.FC<JanyaExplorerProps> = ({
               key={chip.id}
               type="button"
               onClick={() => setTraitFilter(chip.id)}
-              className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+              className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
                 traitFilter === chip.id
-                  ? 'border-[#1F4E5F] bg-[#1F4E5F] text-white'
-                  : 'border-[#E0D3C1] bg-white text-[#5E5146] hover:bg-[#FAF6F0]'
+                  ? 'border-zinc-900 bg-zinc-900 text-white'
+                  : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50'
               }`}
             >
               {chip.label}
@@ -119,7 +119,7 @@ export const JanyaExplorer: React.FC<JanyaExplorerProps> = ({
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#D8CBB8] bg-[#FFFDF9] p-10 text-center text-sm text-[#6E6052]">
+        <div className="rounded-2xl border border-dashed border-zinc-200 bg-white p-10 text-center text-sm text-zinc-500">
           No derived ragas match your current filter.
         </div>
       ) : (
@@ -133,56 +133,48 @@ export const JanyaExplorer: React.FC<JanyaExplorerProps> = ({
                 key={raga.id}
                 type="button"
                 onClick={() => onSelectRaga(raga)}
-                className="group flex flex-col justify-between rounded-2xl border border-[#E5D9C8] bg-[#FFFDF9] p-4 text-left shadow-xs transition hover:-translate-y-0.5 hover:border-[#1F4E5F]/50 hover:shadow-md"
+                className="group flex flex-col justify-between rounded-2xl border border-zinc-200/80 bg-white p-4 text-left shadow-xs transition hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow-md"
               >
                 <div>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="rounded bg-[#E5F0F4] px-2 py-0.5 text-[10px] font-bold text-[#1F4E5F]">
-                      Parent: #{raga.melakarthaNumber} {parent?.name}
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-zinc-500">
+                    <span>
+                      Parent #{raga.melakarthaNumber} · {parent?.name}
                     </span>
-                    {raga.isBhashanga && (
-                      <span className="rounded bg-[#F6E9CE] px-1.5 py-0.5 text-[10px] font-semibold text-[#8A5A10]">
-                        Bhashanga
-                      </span>
-                    )}
-                    {raga.isVakra && (
-                      <span className="rounded bg-[#EFE7F4] px-1.5 py-0.5 text-[10px] font-semibold text-[#5E3A7A]">
-                        Vakra
-                      </span>
-                    )}
+                    {raga.isBhashanga && <span>· Bhashanga</span>}
+                    {raga.isVakra && <span>· Vakra</span>}
                   </div>
 
-                  <h3 className="mt-2 text-lg font-semibold text-[#1E1915] group-hover:text-[#A63A24]">
+                  <h3 className="mt-1.5 text-lg font-semibold text-zinc-900 group-hover:text-[#B44329]">
                     {raga.name}
                   </h3>
                   {raga.mood && (
-                    <p className="mt-0.5 line-clamp-1 text-xs text-[#7D6E5E]">
+                    <p className="mt-0.5 line-clamp-1 text-xs text-zinc-500">
                       {raga.mood}
                     </p>
                   )}
 
-                  <div className="mt-3 space-y-1 rounded-xl bg-[#FAF6F0] px-3 py-2 font-swara text-xs text-[#43372D]">
+                  <div className="mt-3 space-y-1 rounded-xl bg-zinc-50 px-3 py-2 font-swara text-xs text-zinc-600">
                     <div className="truncate">
-                      <span className="mr-1.5 font-sans text-[10px] font-bold text-[#8E7D6C]">↑</span>
+                      <span className="mr-1.5 font-sans text-[10px] font-semibold text-zinc-400">↑</span>
                       {raga.arohanam.join(' ')}
                     </div>
                     <div className="truncate">
-                      <span className="mr-1.5 font-sans text-[10px] font-bold text-[#8E7D6C]">↓</span>
+                      <span className="mr-1.5 font-sans text-[10px] font-semibold text-zinc-400">↓</span>
                       {raga.avarohanam.join(' ')}
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-3 flex items-center justify-between border-t border-[#EFE6D8] pt-2.5 text-xs">
-                  <span className="text-[#7D6E5E]">{raga.scalePattern}</span>
+                <div className="mt-3.5 flex items-center justify-between border-t border-zinc-100 pt-2.5 text-xs">
+                  <span className="text-zinc-500">{raga.scalePattern}</span>
                   <div className="flex items-center gap-2">
                     {songCount > 0 && (
-                      <span className="inline-flex items-center gap-1 font-semibold text-[#A63A24]">
+                      <span className="inline-flex items-center gap-1 font-semibold text-[#B44329]">
                         <Music className="h-3.5 w-3.5" />
                         {songCount}
                       </span>
                     )}
-                    <ArrowRight className="h-3.5 w-3.5 text-[#1F4E5F] transition group-hover:translate-x-0.5" />
+                    <ArrowRight className="h-3.5 w-3.5 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:text-zinc-900" />
                   </div>
                 </div>
               </button>

@@ -65,7 +65,7 @@ export const PianoKeyboard: React.FC<PianoKeyboardProps> = ({
       <div
         className={`relative mx-auto flex w-full ${
           compact ? 'max-w-md' : 'max-w-2xl min-w-[340px]'
-        } ${heightClass} rounded-xl border border-[#D8CBB8] bg-[#E9DFD1] p-1.5 shadow-inner`}
+        } ${heightClass} rounded-xl border border-zinc-200 bg-zinc-100 p-1.5`}
       >
         {/* White Keys */}
         <div className="relative flex h-full w-full gap-1">
@@ -88,12 +88,12 @@ export const PianoKeyboard: React.FC<PianoKeyboardProps> = ({
                   interactive ? 'cursor-pointer active:translate-y-0.5' : 'cursor-default'
                 } ${
                   isPlaying
-                    ? 'border-[#C28B2C] bg-[#F6D38B] text-[#4A2508] shadow-md'
+                    ? 'border-amber-500 bg-amber-200 text-amber-950 shadow-sm'
                     : isSelected
                       ? isTonic
-                        ? 'border-[#8C2D19] bg-[#B44329] text-white shadow-sm'
-                        : 'border-[#B44329]/70 bg-[#FBE5DC] text-[#7D2614] shadow-sm'
-                      : 'border-[#D5C9B9] bg-[#FFFDF9] text-[#5E5146] hover:bg-[#F7F1E7]'
+                        ? 'border-zinc-900 bg-zinc-900 text-white shadow-xs'
+                        : 'border-[#B44329]/50 bg-[#FDF0ED] text-[#9B331D] shadow-xs'
+                      : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50'
                 } ${compact ? 'pb-1.5' : 'pb-2.5'}`}
               >
                 <span
@@ -107,10 +107,10 @@ export const PianoKeyboard: React.FC<PianoKeyboardProps> = ({
                   <span
                     className={`mt-0.5 text-[10px] font-medium ${
                       isSelected && isTonic
-                        ? 'text-white/80'
+                        ? 'text-zinc-300'
                         : isSelected
-                          ? 'text-[#A63A24]/80'
-                          : 'text-[#8C7E70]'
+                          ? 'text-[#B44329]/80'
+                          : 'text-zinc-400'
                     }`}
                   >
                     {getWesternLabel(key.semitone)}
@@ -147,10 +147,10 @@ export const PianoKeyboard: React.FC<PianoKeyboardProps> = ({
                   interactive ? 'cursor-pointer active:translate-y-0.5' : 'cursor-default'
                 } ${
                   isPlaying
-                    ? 'border-[#C28B2C] bg-[#E8B143] text-[#2C1804] shadow-lg'
+                    ? 'border-amber-500 bg-amber-400 text-amber-950 shadow-md'
                     : isSelected
-                      ? 'border-[#F3C5B6] bg-[#9E3520] text-white shadow-md'
-                      : 'border-[#1A1410] bg-[#2B231D] text-[#E6DDD1] shadow-md hover:bg-[#3B312A]'
+                      ? 'border-[#B44329] bg-[#B44329] text-white shadow-md'
+                      : 'border-zinc-900 bg-zinc-800 text-zinc-200 shadow-sm hover:bg-zinc-700'
                 } ${compact ? 'pb-1' : 'pb-2'}`}
               >
                 <span
@@ -163,7 +163,7 @@ export const PianoKeyboard: React.FC<PianoKeyboardProps> = ({
                 {!compact && (
                   <span
                     className={`mt-0.5 text-[9px] ${
-                      isSelected ? 'text-white/80' : 'text-[#A89A8B]'
+                      isSelected ? 'text-white/85' : 'text-zinc-400'
                     }`}
                   >
                     {getWesternLabel(key.semitone)}
