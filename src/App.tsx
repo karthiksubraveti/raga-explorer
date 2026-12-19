@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Compass, Film, GitBranch, Grid, Music2 } from 'lucide-react';
+import { Compass, Film, Gamepad2, GitBranch, Grid, Music2 } from 'lucide-react';
 import type { MovieSong, Raga } from './types/raga';
 import { ALL_RAGAS, JANYA_RAGAS, MELAKARTHA_RAGAS } from './data/ragas';
 import {
@@ -15,8 +15,9 @@ import { MelakarthaExplorer } from './components/MelakarthaExplorer';
 import { JanyaExplorer } from './components/JanyaExplorer';
 import { SongCatalog } from './components/SongCatalog';
 import { RagaDetailModal } from './components/RagaDetailModal';
+import { RagaGame } from './components/RagaGame';
 
-type TabId = 'identify' | 'melakartha' | 'janya' | 'songs';
+type TabId = 'identify' | 'melakartha' | 'janya' | 'songs' | 'game';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<TabId>('identify');
@@ -114,6 +115,11 @@ export function App() {
       icon: <Film className="h-4 w-4" />,
       count: allSongs.length,
     },
+    {
+      id: 'game',
+      label: 'Play & Learn',
+      icon: <Gamepad2 className="h-4 w-4" />,
+    },
   ];
 
   return (
@@ -200,6 +206,9 @@ export function App() {
             onImportData={handleImportData}
             onSelectRaga={(r) => setSelectedRaga(r)}
           />
+        )}
+        {activeTab === 'game' && (
+          <RagaGame onSelectRaga={(r) => setSelectedRaga(r)} />
         )}
       </main>
 
