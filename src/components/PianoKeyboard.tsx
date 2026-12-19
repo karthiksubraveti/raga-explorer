@@ -46,10 +46,15 @@ export const PianoKeyboard: React.FC<PianoKeyboardProps> = ({
 }) => {
   const selectedSet = new Set(selectedPitchClasses);
 
-  const getSwaraLabel = (semi: number) => {
+  const getPrimarySwara = (semi: number) => {
     if (semi === 12) return "S'";
+    return (SEMITONE_TO_SWARAS[semi] ?? [])[0] ?? '';
+  };
+
+  const getSecondarySwara = (semi: number) => {
+    if (semi === 12) return '';
     const swaras = SEMITONE_TO_SWARAS[semi] ?? [];
-    return swaras.join('/');
+    return swaras.length > 1 ? `/${swaras[1]}` : '';
   };
 
   const getWesternLabel = (semi: number) => {
@@ -57,18 +62,18 @@ export const PianoKeyboard: React.FC<PianoKeyboardProps> = ({
     return WESTERN_NOTES[idx];
   };
 
-  const heightClass = compact ? 'h-24' : 'h-44 sm:h-48';
-  const blackHeightClass = compact ? 'h-14' : 'h-26 sm:h-28';
+  const heightClass = compact ? 'h-24' : 'h-36 sm:h-48';
+  const blackHeightClass = compact ? 'h-14' : 'h-[58%]';
 
   return (
-    <div className="w-full select-none overflow-x-auto pb-1">
+    <div className="w-full select-none pb-1">
       <div
         className={`relative mx-auto flex w-full ${
-          compact ? 'max-w-md' : 'max-w-2xl min-w-[340px]'
-        } ${heightClass} rounded-xl border border-zinc-200 bg-zinc-100 p-1.5`}
+          compact ? 'max-w-md' : 'max-w-2xl'
+        } ${heightClass} rounded-xl border border-zinc-200 bg-zinc-100 p-1 sm:p-1.5`}
       >
         {/* White Keys */}
-        <div className="relative flex h-full w-full gap-1">
+        <div className="relative flex h-full w-full gap-0.5 sm:gap-1">
           {WHITE_KEYS.map((key) => {
             const pc = key.semitone % 12;
             const isSelected = selectedSet.has(pc);
@@ -83,8 +88,8 @@ export const PianoKeyboard: React.FC<PianoKeyboardProps> = ({
                 disabled={!interactive}
                 onClick={() => interactive && onTogglePitchClass?.(pc)}
                 aria-pressed={isSelected}
-                aria-label={`${getSwaraLabel(key.semitone)} (${getWesternLabel(key.semitone)})`}
-                className={`group relative flex flex-1 flex-col items-center justify-end rounded-b-lg border transition-all duration-150 ${
+                aria-label={`${getPrimarySwara(key.semitone)}${getSecondarySwara(key.semitone)} (${getWesternLabel(key.semitone)})`}
+                className={`group relative flex flex-1 touch-manipulation flex-col items-center justify-end rounded-b-lg border transition-all duration-150 ${
                   interactive ? 'cursor-pointer active:translate-y-0.5' : 'cursor-default'
                 } ${
                   isPlaying
@@ -94,18 +99,19 @@ export const PianoKeyboard: React.FC<PianoKeyboardProps> = ({
                         ? 'border-zinc-900 bg-zinc-900 text-white shadow-xs'
                         : 'border-[#B44329]/50 bg-[#FDF0ED] text-[#9B331D] shadow-xs'
                       : 'border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50'
-                } ${compact ? 'pb-1.5' : 'pb-2.5'}`}
+                } ${compact ? 'pb-1.5' : 'pb-1.5 sm:pb-2.5'}`}
               >
                 <span
-                  className={`font-swara font-semibold leading-tight ${
-                    compact ? 'text-[10px]' : 'text-xs sm:text-sm'
+                  className={`font-swara whitespace-nowrap font-semibold leading-tight ${
+                    compact ? 'text-[9px] sm:text-[10px]' : 'text-[10px] sm:text-sm'
                   }`}
                 >
-                  {getSwaraLabel(key.semitone)}
+                  {getPrimarySwara(key.semitone)}
+                  <span className="hidden sm:inline">{getSecondarySwara(key.semitone)}</span>
                 </span>
                 {!compact && (
                   <span
-                    className={`mt-0.5 text-[10px] font-medium ${
+                    className={`mt-0.5 text-[9px] font-medium sm:text-[10px] ${
                       isSelected && isTonic
                         ? 'text-zinc-300'
                         : isSelected
@@ -122,7 +128,7 @@ export const PianoKeyboard: React.FC<PianoKeyboardProps> = ({
         </div>
 
         {/* Black Keys overlay */}
-        <div className="pointer-events-none absolute inset-x-1.5 top-1.5 flex">
+        <div className="pointer-events-none absolute inset-x-1 top-1 bottom-1 flex sm:inset-x-1.5 sm:top-1.5 sm:bottom-1.5">
           {BLACK_KEYS.map((key) => {
             const pc = key.semitone % 12;
             const isSelected = selectedSet.has(pc);
@@ -138,12 +144,12 @@ export const PianoKeyboard: React.FC<PianoKeyboardProps> = ({
                 disabled={!interactive}
                 onClick={() => interactive && onTogglePitchClass?.(pc)}
                 aria-pressed={isSelected}
-                aria-label={`${getSwaraLabel(key.semitone)} (${getWesternLabel(key.semitone)})`}
+                aria-label={`${getPrimarySwara(key.semitone)}${getSecondarySwara(key.semitone)} (${getWesternLabel(key.semitone)})`}
                 style={{
-                  left: `calc(${leftPercent}% - ${compact ? '4.8%' : '5.2%'})`,
-                  width: compact ? '9.6%' : '10.4%',
+                  left: `calc(${leftPercent}% - ${compact ? '4.8%' : '5%'})`,
+                  width: compact ? '9.6%' : '10%',
                 }}
-                className={`pointer-events-auto absolute top-0 z-10 flex flex-col items-center justify-end rounded-b-lg border transition-all duration-150 ${blackHeightClass} ${
+                className={`pointer-events-auto absolute top-0 z-10 flex touch-manipulation flex-col items-center justify-end rounded-b-lg border transition-all duration-150 ${blackHeightClass} ${
                   interactive ? 'cursor-pointer active:translate-y-0.5' : 'cursor-default'
                 } ${
                   isPlaying
@@ -151,18 +157,19 @@ export const PianoKeyboard: React.FC<PianoKeyboardProps> = ({
                     : isSelected
                       ? 'border-[#B44329] bg-[#B44329] text-white shadow-md'
                       : 'border-zinc-900 bg-zinc-800 text-zinc-200 shadow-sm hover:bg-zinc-700'
-                } ${compact ? 'pb-1' : 'pb-2'}`}
+                } ${compact ? 'pb-1' : 'pb-1.5 sm:pb-2'}`}
               >
                 <span
-                  className={`font-swara text-center font-semibold leading-tight ${
-                    compact ? 'text-[8px]' : 'text-[10px] sm:text-[11px]'
+                  className={`font-swara whitespace-nowrap text-center font-semibold leading-tight ${
+                    compact ? 'text-[8px]' : 'text-[9px] sm:text-[11px]'
                   }`}
                 >
-                  {getSwaraLabel(key.semitone)}
+                  {getPrimarySwara(key.semitone)}
+                  <span className="hidden sm:inline">{getSecondarySwara(key.semitone)}</span>
                 </span>
                 {!compact && (
                   <span
-                    className={`mt-0.5 text-[9px] ${
+                    className={`mt-0.5 text-[8px] sm:text-[9px] ${
                       isSelected ? 'text-white/85' : 'text-zinc-400'
                     }`}
                   >
