@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import type { MovieSong, Raga } from '../types/raga';
 import { JANYAS_BY_MELAKARTHA, MELAKARTHA_BY_NUMBER } from '../data/ragas';
+import { COMPOSITIONS_BY_RAGA } from '../data/compositions';
 import { SWARA_BY_ID } from '../utils/musicTheory';
 import { playScalePreview } from '../utils/audio';
 import type { SongOverride } from '../utils/storage';
@@ -67,6 +68,7 @@ export const RagaDetailModal: React.FC<RagaDetailModalProps> = ({
     raga.kind === 'melakartha'
       ? JANYAS_BY_MELAKARTHA[raga.melakarthaNumber] ?? []
       : [];
+  const compositions = COMPOSITIONS_BY_RAGA[raga.id] ?? [];
   const songs = songsByRaga[raga.id] ?? [];
 
   const combinedScaleTokens = [...raga.arohanam, ...raga.avarohanam];
@@ -286,6 +288,39 @@ export const RagaDetailModal: React.FC<RagaDetailModalProps> = ({
             </section>
           )}
 
+          {/* Popular Carnatic Compositions */}
+          {compositions.length > 0 && (
+            <section>
+              <h3 className="mb-2.5 flex items-center gap-2 text-base font-semibold text-zinc-900">
+                <Sparkles className="h-4 w-4 text-[#B44329]" />
+                Popular Carnatic Compositions ({compositions.length})
+              </h3>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {compositions.map((comp) => (
+                  <div
+                    key={`${comp.title}-${comp.composer}`}
+                    className="rounded-xl border border-zinc-200/80 bg-white px-3.5 py-2.5"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="text-sm font-semibold text-zinc-900">
+                        {comp.title}
+                      </span>
+                      {comp.type && (
+                        <span className="shrink-0 rounded bg-zinc-100 px-1.5 py-0.5 text-[10px] font-medium text-zinc-600">
+                          {comp.type}
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-0.5 text-xs text-zinc-500">
+                      {comp.composer}
+                      {comp.tala ? ` · ${comp.tala} Tala` : ''}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
           {/* Tagged Movie Songs */}
           <section>
             <h3 className="mb-2.5 flex items-center gap-2 text-base font-semibold text-zinc-900">
@@ -325,10 +360,10 @@ export const RagaDetailModal: React.FC<RagaDetailModalProps> = ({
                       onTogglePlay={() =>
                         setPlayingSongId((prev) => (prev === song.id ? null : song.id))
                       }
-                      onSaveYoutubeUrl={(url) =>
+                      onSaveSourceUrl={(update) =>
                         onUpdateSongOverride(song.id, {
                           ...overrides[song.id],
-                          youtubeUrl: url,
+                          ...update,
                         })
                       }
                     />

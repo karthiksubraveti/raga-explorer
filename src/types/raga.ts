@@ -27,6 +27,13 @@ export interface ChakraInfo {
   range: [number, number];
 }
 
+export interface CarnaticComposition {
+  title: string;
+  composer: string;
+  tala?: string;
+  type?: 'Kriti' | 'Varnam' | 'Geetham' | 'Tillana' | 'Padam' | 'Devarnama';
+}
+
 export interface Raga {
   id: string;
   name: string;
@@ -69,6 +76,8 @@ export interface MovieSong {
   ragaIds: string[];
   youtubeUrl: string;
   youtubeVideoId?: string;
+  spotifyUrl?: string;
+  spotifyTrackId?: string;
   notes?: string;
   isUserAdded?: boolean;
   createdAt?: string;

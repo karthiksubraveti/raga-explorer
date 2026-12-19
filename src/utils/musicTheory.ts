@@ -276,3 +276,27 @@ export function extractYouTubeVideoId(url: string): string | undefined {
   }
   return undefined;
 }
+
+export function extractSpotifyTrackId(url: string): string | undefined {
+  const trimmed = url.trim();
+  if (!trimmed) return undefined;
+  // Support spotify:track:<id> URI
+  const uriMatch = trimmed.match(/^spotify:track:([a-zA-Z0-9]{22})$/);
+  if (uriMatch) return uriMatch[1];
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.replace(/^www\./, '');
+    if (host === 'open.spotify.com') {
+      const parts = parsed.pathname.split('/').filter(Boolean);
+      // e.g. /track/<id> or /intl-en/track/<id> or /embed/track/<id>
+      const trackIdx = parts.indexOf('track');
+      if (trackIdx !== -1 && parts[trackIdx + 1]) {
+        const id = parts[trackIdx + 1];
+        return /^[a-zA-Z0-9]{22}$/.test(id) ? id : undefined;
+      }
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}

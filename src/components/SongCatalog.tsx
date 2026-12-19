@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import type { MovieSong, Raga, SongLanguage } from '../types/raga';
 import { ALL_RAGAS, RAGA_BY_ID } from '../data/ragas';
-import { extractYouTubeVideoId } from '../utils/musicTheory';
+import { extractSpotifyTrackId, extractYouTubeVideoId } from '../utils/musicTheory';
 import { buildExportPayload, type SongOverride } from '../utils/storage';
 import { InlineSongPlayer } from './InlineSongPlayer';
 
@@ -61,6 +61,7 @@ export const SongCatalog: React.FC<SongCatalogProps> = ({
   const [composer, setComposer] = useState('');
   const [singers, setSingers] = useState('');
   const [youtubeUrl, setYoutubeUrl] = useState('');
+  const [spotifyUrl, setSpotifyUrl] = useState('');
   const [notes, setNotes] = useState('');
   const [selectedRagaIds, setSelectedRagaIds] = useState<string[]>(['mohanam']);
   const [ragaSearch, setRagaSearch] = useState('');
@@ -143,6 +144,8 @@ export const SongCatalog: React.FC<SongCatalogProps> = ({
       ragaIds: selectedRagaIds,
       youtubeUrl: cleanUrl,
       youtubeVideoId: extractYouTubeVideoId(cleanUrl),
+      spotifyUrl: spotifyUrl.trim() || undefined,
+      spotifyTrackId: spotifyUrl.trim() ? extractSpotifyTrackId(spotifyUrl) : undefined,
       notes: notes.trim() || undefined,
       isUserAdded: true,
       createdAt: new Date().toISOString(),
@@ -155,6 +158,7 @@ export const SongCatalog: React.FC<SongCatalogProps> = ({
     setComposer('');
     setSingers('');
     setYoutubeUrl('');
+    setSpotifyUrl('');
     setNotes('');
     setShowAddForm(false);
   };
@@ -321,12 +325,19 @@ export const SongCatalog: React.FC<SongCatalogProps> = ({
               />
             </div>
 
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <div className="mt-3 grid gap-3 sm:grid-cols-3">
+              <input
+                type="url"
+                value={spotifyUrl}
+                onChange={(e) => setSpotifyUrl(e.target.value)}
+                placeholder="Spotify Track URL (open.spotify.com/track/...)"
+                className="rounded-lg border border-[#DCD0BE] bg-white px-3 py-2 text-sm focus:border-[#A63A24] focus:outline-none"
+              />
               <input
                 type="url"
                 value={youtubeUrl}
                 onChange={(e) => setYoutubeUrl(e.target.value)}
-                placeholder="YouTube URL (https://www.youtube.com/watch?v=...)"
+                placeholder="YouTube URL (youtube.com/watch?v=...)"
                 className="rounded-lg border border-[#DCD0BE] bg-white px-3 py-2 text-sm focus:border-[#A63A24] focus:outline-none"
               />
               <input
@@ -533,10 +544,10 @@ export const SongCatalog: React.FC<SongCatalogProps> = ({
                     onTogglePlay={() =>
                       setPlayingSongId((prev) => (prev === song.id ? null : song.id))
                     }
-                    onSaveYoutubeUrl={(url) =>
+                    onSaveSourceUrl={(update) =>
                       onUpdateSongOverride(song.id, {
                         ...overrides[song.id],
-                        youtubeUrl: url,
+                        ...update,
                       })
                     }
                   />

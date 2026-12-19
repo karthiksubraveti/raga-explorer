@@ -1,5 +1,5 @@
 import type { MovieSong, SongLanguage } from '../types/raga';
-import { extractYouTubeVideoId } from '../utils/musicTheory';
+import { extractSpotifyTrackId, extractYouTubeVideoId } from '../utils/musicTheory';
 
 interface SongSeed {
   id: string;
@@ -11,12 +11,18 @@ interface SongSeed {
   singers: string;
   ragaIds: string[];
   youtubeUrl?: string;
+  spotifyUrl?: string;
   notes?: string;
 }
 
 export function buildYouTubeSearchUrl(title: string, movie: string, composer: string): string {
   const query = encodeURIComponent(`${title} ${movie} ${composer} song`);
   return `https://www.youtube.com/results?search_query=${query}`;
+}
+
+export function buildSpotifySearchUrl(title: string, movie: string, composer: string): string {
+  const query = encodeURIComponent(`${title} ${movie} ${composer}`);
+  return `https://open.spotify.com/search/${query}`;
 }
 
 const SONG_SEEDS: SongSeed[] = [
@@ -66,6 +72,7 @@ const SONG_SEEDS: SongSeed[] = [
     composer: 'Ilaiyaraaja',
     singers: 'K.S. Chithra',
     ragaIds: ['mohanam'],
+    youtubeUrl: 'https://www.youtube.com/watch?v=OlgZtsM2z0A',
     notes: 'Modern disco-classical fusion anchored in the traditional Mohanam varnam.',
   },
   {
@@ -123,6 +130,7 @@ const SONG_SEEDS: SongSeed[] = [
     composer: 'Ilaiyaraaja',
     singers: 'Ilaiyaraaja',
     ragaIds: ['mechakalyani'],
+    youtubeUrl: 'https://www.youtube.com/watch?v=7X8XK3E6QLY',
     notes: 'Devotional masterpiece steeped in classic Kalyani prayogas.',
   },
   {
@@ -731,6 +739,7 @@ const SONG_SEEDS: SongSeed[] = [
     composer: 'Ilaiyaraaja',
     singers: 'S.P. Balasubrahmanyam',
     ragaIds: ['shanmukhapriya'],
+    youtubeUrl: 'https://www.youtube.com/watch?v=ffR4X4A_m10',
     notes: 'Iconic dance anthem bursting with Shanmukhapriya’s dramatic fire.',
   },
   {
@@ -1130,6 +1139,9 @@ export const CURATED_SONGS: MovieSong[] = SONG_SEEDS.map((seed) => {
   const youtubeUrl =
     seed.youtubeUrl ?? buildYouTubeSearchUrl(seed.title, seed.movie, seed.composer);
   const youtubeVideoId = extractYouTubeVideoId(youtubeUrl);
+  const spotifyUrl =
+    seed.spotifyUrl ?? buildSpotifySearchUrl(seed.title, seed.movie, seed.composer);
+  const spotifyTrackId = extractSpotifyTrackId(spotifyUrl);
   return {
     id: seed.id,
     title: seed.title,
@@ -1141,6 +1153,8 @@ export const CURATED_SONGS: MovieSong[] = SONG_SEEDS.map((seed) => {
     ragaIds: seed.ragaIds,
     youtubeUrl,
     youtubeVideoId,
+    spotifyUrl,
+    spotifyTrackId,
     notes: seed.notes,
     isUserAdded: false,
   };
