@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Compass, Film, Gamepad2, GitBranch, Grid, Music2 } from 'lucide-react';
+import { Compass, Gamepad2, GitBranch, Grid, Music2 } from 'lucide-react';
 import type { MovieSong, Raga } from './types/raga';
 import { ALL_RAGAS, JANYA_RAGAS, MELAKARTHA_RAGAS } from './data/ragas';
 import {
@@ -7,23 +7,21 @@ import {
   loadUserSongs,
   mergeAllSongs,
   saveSongOverrides,
-  saveUserSongs,
   type SongOverride,
 } from './utils/storage';
 import { RagaIdentifier } from './components/RagaIdentifier';
 import { MelakarthaExplorer } from './components/MelakarthaExplorer';
 import { JanyaExplorer } from './components/JanyaExplorer';
-import { SongCatalog } from './components/SongCatalog';
 import { RagaDetailModal } from './components/RagaDetailModal';
 import { RagaGame } from './components/RagaGame';
 
-type TabId = 'identify' | 'melakartha' | 'janya' | 'songs' | 'game';
+type TabId = 'identify' | 'melakartha' | 'janya' | 'game';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<TabId>('identify');
   const [selectedRaga, setSelectedRaga] = useState<Raga | null>(null);
 
-  const [userSongs, setUserSongs] = useState<MovieSong[]>(() => loadUserSongs());
+  const [userSongs] = useState<MovieSong[]>(() => loadUserSongs());
   const [overrides, setOverrides] = useState<Record<string, SongOverride>>(() =>
     loadSongOverrides()
   );
@@ -47,47 +45,11 @@ export function App() {
     return map;
   }, [allSongs]);
 
-  const handleAddSong = (song: MovieSong) => {
-    setUserSongs((prev) => {
-      const next = [song, ...prev];
-      saveUserSongs(next);
-      return next;
-    });
-  };
-
-  const handleDeleteUserSong = (id: string) => {
-    setUserSongs((prev) => {
-      const next = prev.filter((s) => s.id !== id);
-      saveUserSongs(next);
-      return next;
-    });
-  };
-
   const handleUpdateSongOverride = (songId: string, override: SongOverride) => {
     setOverrides((prev) => {
       const next = { ...prev, [songId]: override };
       saveSongOverrides(next);
       return next;
-    });
-  };
-
-  const handleImportData = (
-    importedUserSongs: MovieSong[],
-    importedOverrides: Record<string, SongOverride>
-  ) => {
-    setUserSongs((prev) => {
-      const existingIds = new Set(prev.map((s) => s.id));
-      const merged = [
-        ...importedUserSongs.filter((s) => !existingIds.has(s.id)),
-        ...prev,
-      ];
-      saveUserSongs(merged);
-      return merged;
-    });
-    setOverrides((prev) => {
-      const merged = { ...prev, ...importedOverrides };
-      saveSongOverrides(merged);
-      return merged;
     });
   };
 
@@ -108,12 +70,6 @@ export function App() {
       label: 'Derived Janyas',
       icon: <GitBranch className="h-4 w-4" />,
       count: JANYA_RAGAS.length,
-    },
-    {
-      id: 'songs',
-      label: 'Movie Songs',
-      icon: <Film className="h-4 w-4" />,
-      count: allSongs.length,
     },
     {
       id: 'game',
@@ -192,18 +148,6 @@ export function App() {
         {activeTab === 'janya' && (
           <JanyaExplorer
             songsByRaga={songsByRaga}
-            onSelectRaga={(r) => setSelectedRaga(r)}
-          />
-        )}
-        {activeTab === 'songs' && (
-          <SongCatalog
-            songs={allSongs}
-            userSongs={userSongs}
-            overrides={overrides}
-            onAddSong={handleAddSong}
-            onDeleteUserSong={handleDeleteUserSong}
-            onUpdateSongOverride={handleUpdateSongOverride}
-            onImportData={handleImportData}
             onSelectRaga={(r) => setSelectedRaga(r)}
           />
         )}
