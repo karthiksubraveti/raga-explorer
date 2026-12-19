@@ -95,6 +95,18 @@ export const InlineSongPlayer: React.FC<InlineSongPlayerProps> = ({
             )}
           </button>
 
+          {song.spotifyUrl && !hasSpotify && (
+            <a
+              href={song.spotifyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-medium text-emerald-700 transition hover:bg-emerald-100"
+            >
+              Spotify
+              <ExternalLink className="h-3 w-3" />
+            </a>
+          )}
+
           {hasSpotify && hasYouTube && (
             <div className="inline-flex rounded-lg bg-zinc-100 p-0.5 text-[11px] font-medium">
               <button

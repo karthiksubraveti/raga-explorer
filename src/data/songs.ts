@@ -385,6 +385,7 @@ const SONG_SEEDS: SongSeed[] = [
     composer: 'Ilaiyaraaja',
     singers: 'S. Janaki',
     ragaIds: ['abheri'],
+    youtubeUrl: 'https://www.youtube.com/watch?v=Z1Lti8u-myk',
     notes: 'Sparkling, jubilant portrayal of Abheri.',
   },
   {
@@ -878,6 +879,7 @@ const SONG_SEEDS: SongSeed[] = [
     composer: 'Ilaiyaraaja',
     singers: 'K.J. Yesudas, S. Janaki',
     ragaIds: ['amritavarshini'],
+    youtubeUrl: 'https://www.youtube.com/watch?v=cRq1DPxx80k',
     notes: 'Atmospheric rain-invoking duet in textbook Amritavarshini.',
   },
   {

@@ -208,7 +208,7 @@ export function App() {
           />
         )}
         {activeTab === 'game' && (
-          <RagaGame onSelectRaga={(r) => setSelectedRaga(r)} />
+          <RagaGame songs={allSongs} onSelectRaga={(r) => setSelectedRaga(r)} />
         )}
       </main>
 

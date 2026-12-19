@@ -3,6 +3,9 @@ import {
   Award,
   CheckCircle2,
   Ear,
+  Eye,
+  EyeOff,
+  Film,
   Flame,
   GitBranch,
   HelpCircle,
@@ -12,17 +15,19 @@ import {
   Square,
   XCircle,
 } from 'lucide-react';
-import type { Raga } from '../types/raga';
-import { ALL_RAGAS, JANYA_RAGAS, MELAKARTHA_BY_NUMBER } from '../data/ragas';
+import type { MovieSong, Raga } from '../types/raga';
+import { ALL_RAGAS, JANYA_RAGAS, MELAKARTHA_BY_NUMBER, RAGA_BY_ID } from '../data/ragas';
 import { SWARA_BY_ID } from '../utils/musicTheory';
 import { playScalePreview, playSwaraTone } from '../utils/audio';
 import { PianoKeyboard } from './PianoKeyboard';
+import { InlineSongPlayer } from './InlineSongPlayer';
 
 interface RagaGameProps {
+  songs: MovieSong[];
   onSelectRaga: (raga: Raga) => void;
 }
 
-type GameMode = 'ear' | 'builder' | 'parent';
+type GameMode = 'song' | 'ear' | 'builder' | 'parent';
 type Difficulty = 'popular' | 'all';
 
 const POPULAR_RAGA_IDS = new Set([
@@ -90,15 +95,39 @@ function shuffle<T>(arr: T[]): T[] {
 
 interface QuestionState {
   target: Raga;
-  options: Raga[]; // 4 options for ear & parent modes
+  options: Raga[]; // 4 options for song, ear & parent modes
   parentTarget?: Raga;
+  song?: MovieSong;
 }
 
-function generateQuestion(mode: GameMode, difficulty: Difficulty): QuestionState {
+function generateQuestion(
+  mode: GameMode,
+  difficulty: Difficulty,
+  songs: MovieSong[]
+): QuestionState {
   const pool =
     difficulty === 'popular'
       ? ALL_RAGAS.filter((r) => POPULAR_RAGA_IDS.has(r.id))
       : ALL_RAGAS;
+
+  if (mode === 'song') {
+    const playableSongs = songs.filter(
+      (s) =>
+        (Boolean(s.youtubeVideoId) || Boolean(s.spotifyTrackId)) &&
+        s.ragaIds.some((id) => Boolean(RAGA_BY_ID[id]))
+    );
+    const candidatePool = playableSongs.length > 0 ? playableSongs : songs;
+    const song = pickRandom(candidatePool);
+    const target = RAGA_BY_ID[song.ragaIds[0]] ?? pool[0];
+    const distractors = shuffle(
+      pool.filter((r) => !song.ragaIds.includes(r.id))
+    ).slice(0, 3);
+    return {
+      target,
+      song,
+      options: shuffle([target, ...distractors]),
+    };
+  }
 
   if (mode === 'parent') {
     const janyaPool =
@@ -127,17 +156,19 @@ function generateQuestion(mode: GameMode, difficulty: Difficulty): QuestionState
   };
 }
 
-export const RagaGame: React.FC<RagaGameProps> = ({ onSelectRaga }) => {
-  const [mode, setMode] = useState<GameMode>('ear');
+export const RagaGame: React.FC<RagaGameProps> = ({ songs, onSelectRaga }) => {
+  const [mode, setMode] = useState<GameMode>('song');
   const [difficulty, setDifficulty] = useState<Difficulty>('popular');
   const [question, setQuestion] = useState<QuestionState>(() =>
-    generateQuestion('ear', 'popular')
+    generateQuestion('song', 'popular', songs)
   );
 
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
   const [builderPitches, setBuilderPitches] = useState<number[]>([0]);
   const [builderSubmitted, setBuilderSubmitted] = useState(false);
   const [showHint, setShowHint] = useState(false);
+  const [songPlayerOpen, setSongPlayerOpen] = useState(true);
+  const [blindSongMode, setBlindSongMode] = useState(false);
 
   const [score, setScore] = useState(0);
   const [attempts, setAttempts] = useState(0);
@@ -154,11 +185,12 @@ export const RagaGame: React.FC<RagaGameProps> = ({ onSelectRaga }) => {
 
   const loadNextQuestion = (nextMode = mode, nextDiff = difficulty) => {
     stopAudio();
-    setQuestion(generateQuestion(nextMode, nextDiff));
+    setQuestion(generateQuestion(nextMode, nextDiff, songs));
     setSelectedOptionId(null);
     setBuilderPitches([0]);
     setBuilderSubmitted(false);
     setShowHint(false);
+    setSongPlayerOpen(true);
   };
 
   const handleModeChange = (nextMode: GameMode) => {
@@ -264,8 +296,8 @@ export const RagaGame: React.FC<RagaGameProps> = ({ onSelectRaga }) => {
               Raga Practice Game
             </h2>
             <p className="mt-1 text-sm text-zinc-500">
-              Train your ear, build scales on the keyboard, and master Melakartha–Janya
-              relationships.
+              Play a movie song and guess its raga, train your ear on scales, or build scales
+              on the keyboard.
             </p>
           </div>
 
@@ -286,6 +318,18 @@ export const RagaGame: React.FC<RagaGameProps> = ({ onSelectRaga }) => {
           <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-zinc-100 p-1 text-xs font-medium">
             <button
               type="button"
+              onClick={() => handleModeChange('song')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
+                mode === 'song'
+                  ? 'bg-white text-zinc-900 shadow-xs'
+                  : 'text-zinc-600 hover:text-zinc-900'
+              }`}
+            >
+              <Film className="h-3.5 w-3.5" />
+              Guess from Song
+            </button>
+            <button
+              type="button"
               onClick={() => handleModeChange('ear')}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
                 mode === 'ear'
@@ -294,7 +338,7 @@ export const RagaGame: React.FC<RagaGameProps> = ({ onSelectRaga }) => {
               }`}
             >
               <Ear className="h-3.5 w-3.5" />
-              Listen &amp; Guess
+              Guess from Scale
             </button>
             <button
               type="button"
@@ -322,35 +366,154 @@ export const RagaGame: React.FC<RagaGameProps> = ({ onSelectRaga }) => {
             </button>
           </div>
 
-          <div className="inline-flex rounded-xl bg-zinc-100 p-1 text-xs font-medium">
-            <button
-              type="button"
-              onClick={() => handleDifficultyChange('popular')}
-              className={`rounded-lg px-3 py-1.5 transition ${
-                difficulty === 'popular'
-                  ? 'bg-white text-zinc-900 shadow-xs'
-                  : 'text-zinc-600 hover:text-zinc-900'
-              }`}
-            >
-              Popular Ragas
-            </button>
-            <button
-              type="button"
-              onClick={() => handleDifficultyChange('all')}
-              className={`rounded-lg px-3 py-1.5 transition ${
-                difficulty === 'all'
-                  ? 'bg-white text-zinc-900 shadow-xs'
-                  : 'text-zinc-600 hover:text-zinc-900'
-              }`}
-            >
-              All 130+ Ragas
-            </button>
-          </div>
+          {mode !== 'song' && (
+            <div className="inline-flex rounded-xl bg-zinc-100 p-1 text-xs font-medium">
+              <button
+                type="button"
+                onClick={() => handleDifficultyChange('popular')}
+                className={`rounded-lg px-3 py-1.5 transition ${
+                  difficulty === 'popular'
+                    ? 'bg-white text-zinc-900 shadow-xs'
+                    : 'text-zinc-600 hover:text-zinc-900'
+                }`}
+              >
+                Popular Ragas
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDifficultyChange('all')}
+                className={`rounded-lg px-3 py-1.5 transition ${
+                  difficulty === 'all'
+                    ? 'bg-white text-zinc-900 shadow-xs'
+                    : 'text-zinc-600 hover:text-zinc-900'
+                }`}
+              >
+                All 130+ Ragas
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
       {/* Active Challenge Card */}
       <section className="rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-xs sm:p-8">
+        {mode === 'song' && question.song && (
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                  Movie Song Challenge
+                </span>
+                <h3 className="mt-1 text-xl font-semibold text-zinc-900">
+                  {blindSongMode && !isAnswered
+                    ? 'Listen to the song and guess its Raga'
+                    : `${question.song.title} (${question.song.movie})`}
+                </h3>
+                {(!blindSongMode || isAnswered) && (
+                  <p className="mt-0.5 text-xs text-zinc-500">
+                    {question.song.language}
+                    {question.song.year ? ` · ${question.song.year}` : ''} ·{' '}
+                    {question.song.composer}
+                    {question.song.singers ? ` · ${question.song.singers}` : ''}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setBlindSongMode((v) => !v)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-600 hover:bg-zinc-50"
+                >
+                  {blindSongMode ? (
+                    <>
+                      <Eye className="h-3.5 w-3.5" />
+                      Show Title
+                    </>
+                  ) : (
+                    <>
+                      <EyeOff className="h-3.5 w-3.5" />
+                      Hide Title
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowHint((v) => !v)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-600 hover:bg-zinc-50"
+                >
+                  <HelpCircle className="h-3.5 w-3.5" />
+                  {showHint ? 'Hide Hint' : 'Hint'}
+                </button>
+              </div>
+            </div>
+
+            {showHint && (
+              <div className="rounded-xl bg-zinc-50 px-4 py-3 text-xs text-zinc-600">
+                <span className="font-semibold text-zinc-800">Scale Swaras:</span>{' '}
+                <span className="font-swara">{question.target.swaras.join('  ')}</span>
+                {question.target.mood && (
+                  <span className="ml-3 text-zinc-500">· Mood: {question.target.mood}</span>
+                )}
+              </div>
+            )}
+
+            {/* Inline Playable Movie Song */}
+            <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-4">
+              <InlineSongPlayer
+                song={question.song}
+                compact
+                isPlaying={songPlayerOpen}
+                onTogglePlay={() => setSongPlayerOpen((v) => !v)}
+              />
+            </div>
+
+            {/* 4 Raga Choices */}
+            <div className="grid gap-3 sm:grid-cols-2">
+              {question.options.map((opt) => {
+                const isSelected = selectedOptionId === opt.id;
+                const isRightOption = opt.id === question.target.id;
+                let style =
+                  'border-zinc-200 bg-white text-zinc-800 hover:border-zinc-400 hover:bg-zinc-50';
+                if (isAnswered) {
+                  if (isRightOption) {
+                    style = 'border-emerald-500 bg-emerald-50 text-emerald-950';
+                  } else if (isSelected) {
+                    style = 'border-rose-400 bg-rose-50 text-rose-950';
+                  } else {
+                    style = 'border-zinc-100 bg-zinc-50/50 text-zinc-400';
+                  }
+                }
+
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    disabled={isAnswered}
+                    onClick={() => handlePickOption(opt)}
+                    className={`flex items-center justify-between rounded-xl border p-4 text-left transition ${style}`}
+                  >
+                    <div>
+                      <div className="text-base font-semibold">{opt.name}</div>
+                      <div className="mt-0.5 text-xs opacity-75">
+                        {opt.kind === 'melakartha'
+                          ? `Melakartha #${opt.melakarthaNumber}`
+                          : `Janya · ${opt.scalePattern}`}
+                      </div>
+                    </div>
+                    {isAnswered && isRightOption && (
+                      <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+                    )}
+                    {isAnswered && isSelected && !isRightOption && (
+                      <XCircle className="h-5 w-5 shrink-0 text-rose-500" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {mode === 'ear' && (
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
@@ -640,7 +803,7 @@ export const RagaGame: React.FC<RagaGameProps> = ({ onSelectRaga }) => {
                 onClick={() => loadNextQuestion()}
                 className="rounded-xl bg-[#B44329] px-4 py-2 text-xs font-semibold text-white hover:bg-[#993721]"
               >
-                Next Question →
+                Next {mode === 'song' ? 'Song' : 'Question'} →
               </button>
             </div>
           </div>
