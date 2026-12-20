@@ -17,6 +17,8 @@ import {
 } from 'lucide-react';
 import type { MovieSong, Raga } from '../types/raga';
 import { ALL_RAGAS, JANYA_RAGAS, MELAKARTHA_BY_NUMBER, RAGA_BY_ID } from '../data/ragas';
+import { COMPOSITIONS_BY_RAGA } from '../data/compositions';
+import type { CarnaticComposition } from '../types/raga';
 import { SWARA_BY_ID } from '../utils/musicTheory';
 import { playScalePreview, playSwaraTone } from '../utils/audio';
 import { PianoKeyboard } from './PianoKeyboard';
@@ -27,7 +29,7 @@ interface RagaGameProps {
   onSelectRaga: (raga: Raga) => void;
 }
 
-type GameMode = 'song' | 'ear' | 'builder' | 'parent';
+type GameMode = 'song' | 'carnatic' | 'ear' | 'builder' | 'parent';
 type Difficulty = 'popular' | 'all';
 
 const POPULAR_RAGA_IDS = new Set([
@@ -95,9 +97,10 @@ function shuffle<T>(arr: T[]): T[] {
 
 interface QuestionState {
   target: Raga;
-  options: Raga[]; // 4 options for song, ear & parent modes
+  options: Raga[]; // 4 options for song, carnatic, ear & parent modes
   parentTarget?: Raga;
   song?: MovieSong;
+  composition?: CarnaticComposition;
 }
 
 function generateQuestion(
@@ -125,6 +128,27 @@ function generateQuestion(
     return {
       target,
       song,
+      options: shuffle([target, ...distractors]),
+    };
+  }
+
+  if (mode === 'carnatic') {
+    const ragaIdsWithComps = Object.keys(COMPOSITIONS_BY_RAGA).filter(
+      (id) => Boolean(RAGA_BY_ID[id]) && COMPOSITIONS_BY_RAGA[id].length > 0
+    );
+    const filteredIds =
+      difficulty === 'popular'
+        ? ragaIdsWithComps.filter((id) => POPULAR_RAGA_IDS.has(id))
+        : ragaIdsWithComps;
+    const chosenId = pickRandom(
+      filteredIds.length > 0 ? filteredIds : ragaIdsWithComps
+    );
+    const target = RAGA_BY_ID[chosenId];
+    const composition = pickRandom(COMPOSITIONS_BY_RAGA[chosenId]);
+    const distractors = shuffle(pool.filter((r) => r.id !== target.id)).slice(0, 3);
+    return {
+      target,
+      composition,
       options: shuffle([target, ...distractors]),
     };
   }
@@ -326,7 +350,19 @@ export const RagaGame: React.FC<RagaGameProps> = ({ songs, onSelectRaga }) => {
               }`}
             >
               <Film className="h-3.5 w-3.5" />
-              Guess from Song
+              Movie Songs
+            </button>
+            <button
+              type="button"
+              onClick={() => handleModeChange('carnatic')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
+                mode === 'carnatic'
+                  ? 'bg-white text-zinc-900 shadow-xs'
+                  : 'text-zinc-600 hover:text-zinc-900'
+              }`}
+            >
+              <Award className="h-3.5 w-3.5" />
+              Carnatic Kritis
             </button>
             <button
               type="button"
@@ -338,7 +374,7 @@ export const RagaGame: React.FC<RagaGameProps> = ({ songs, onSelectRaga }) => {
               }`}
             >
               <Ear className="h-3.5 w-3.5" />
-              Guess from Scale
+              Keyboard Scale
             </button>
             <button
               type="button"
@@ -469,6 +505,118 @@ export const RagaGame: React.FC<RagaGameProps> = ({ songs, onSelectRaga }) => {
             </div>
 
             {/* 4 Raga Choices */}
+            <div className="grid gap-3 sm:grid-cols-2">
+              {question.options.map((opt) => {
+                const isSelected = selectedOptionId === opt.id;
+                const isRightOption = opt.id === question.target.id;
+                let style =
+                  'border-zinc-200 bg-white text-zinc-800 hover:border-zinc-400 hover:bg-zinc-50';
+                if (isAnswered) {
+                  if (isRightOption) {
+                    style = 'border-emerald-500 bg-emerald-50 text-emerald-950';
+                  } else if (isSelected) {
+                    style = 'border-rose-400 bg-rose-50 text-rose-950';
+                  } else {
+                    style = 'border-zinc-100 bg-zinc-50/50 text-zinc-400';
+                  }
+                }
+
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    disabled={isAnswered}
+                    onClick={() => handlePickOption(opt)}
+                    className={`flex items-center justify-between rounded-xl border p-4 text-left transition ${style}`}
+                  >
+                    <div>
+                      <div className="text-base font-semibold">{opt.name}</div>
+                      <div className="mt-0.5 text-xs opacity-75">
+                        {opt.kind === 'melakartha'
+                          ? `Melakartha #${opt.melakarthaNumber}`
+                          : `Janya · ${opt.scalePattern}`}
+                      </div>
+                    </div>
+                    {isAnswered && isRightOption && (
+                      <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+                    )}
+                    {isAnswered && isSelected && !isRightOption && (
+                      <XCircle className="h-5 w-5 shrink-0 text-rose-500" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {mode === 'carnatic' && question.composition && (
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                  Carnatic Composition Challenge
+                </span>
+                <h3 className="mt-1 text-xl font-semibold text-zinc-900">
+                  Which Raga is &ldquo;{question.composition.title}&rdquo; set in?
+                </h3>
+                <p className="mt-0.5 text-xs text-zinc-500">
+                  {question.composition.composer}
+                  {question.composition.tala ? ` · ${question.composition.tala} Tala` : ''}
+                  {question.composition.type ? ` · ${question.composition.type}` : ''}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handlePlayTargetScale}
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-medium transition ${
+                    isPlaying
+                      ? 'bg-zinc-900 text-white'
+                      : 'bg-[#B44329] text-white hover:bg-[#993721]'
+                  }`}
+                >
+                  {isPlaying ? (
+                    <>
+                      <Square className="h-3.5 w-3.5 fill-current" />
+                      Stop Scale
+                    </>
+                  ) : (
+                    <>
+                      <Play className="h-3.5 w-3.5 fill-current" />
+                      Hear Scale
+                    </>
+                  )}
+                </button>
+                <a
+                  href={`https://open.spotify.com/search/${encodeURIComponent(
+                    `${question.composition.title} ${question.composition.composer}`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100"
+                >
+                  Play on Spotify ↗
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setShowHint((v) => !v)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-600 hover:bg-zinc-50"
+                >
+                  <HelpCircle className="h-3.5 w-3.5" />
+                  {showHint ? 'Hide Hint' : 'Hint'}
+                </button>
+              </div>
+            </div>
+
+            {showHint && (
+              <div className="rounded-xl bg-zinc-50 px-4 py-3 text-xs text-zinc-600">
+                <span className="font-semibold text-zinc-800">Scale Swaras:</span>{' '}
+                <span className="font-swara">{question.target.swaras.join('  ')}</span>
+              </div>
+            )}
+
             <div className="grid gap-3 sm:grid-cols-2">
               {question.options.map((opt) => {
                 const isSelected = selectedOptionId === opt.id;
