@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Compass, Gamepad2, GitBranch, Grid, Music2 } from 'lucide-react';
+import { Compass, Gamepad2, GitBranch, Grid, Music, Music2 } from 'lucide-react';
 import type { MovieSong, Raga } from './types/raga';
 import { ALL_RAGAS, JANYA_RAGAS, MELAKARTHA_RAGAS } from './data/ragas';
 import {
@@ -14,8 +14,9 @@ import { MelakarthaExplorer } from './components/MelakarthaExplorer';
 import { JanyaExplorer } from './components/JanyaExplorer';
 import { RagaDetailModal } from './components/RagaDetailModal';
 import { RagaGame } from './components/RagaGame';
+import { WesternClassical } from './components/WesternClassical';
 
-type TabId = 'identify' | 'melakartha' | 'janya' | 'game';
+type TabId = 'identify' | 'melakartha' | 'janya' | 'game' | 'western';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<TabId>('identify');
@@ -75,6 +76,11 @@ export function App() {
       id: 'game',
       label: 'Play & Learn',
       icon: <Gamepad2 className="h-4 w-4" />,
+    },
+    {
+      id: 'western',
+      label: 'Western',
+      icon: <Music className="h-4 w-4" />,
     },
   ];
 
@@ -154,6 +160,7 @@ export function App() {
         {activeTab === 'game' && (
           <RagaGame songs={allSongs} onSelectRaga={(r) => setSelectedRaga(r)} />
         )}
+        {activeTab === 'western' && <WesternClassical />}
       </main>
 
       {/* Minimal Footer */}
